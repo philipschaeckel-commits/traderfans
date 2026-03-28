@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TraderFans – Follow the traders who actually win</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <!-- NAVBAR -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">📈</span>
+        <span class="logo-text">Trader<span class="logo-accent">Fans</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link active">Entdecken</a>
+        <a href="feed.html" class="nav-link">Feed</a>
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+      </div>
+      <div class="nav-actions">
+        <span class="user-role-badge" id="roleToggle" onclick="toggleRole()">👤 Subscriber</span>
+        <a href="dashboard.html" class="btn btn-primary">Starten</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MARKET TICKER -->
+  <div class="ticker-bar">
+    <div class="ticker-track" id="tickerTrack"></div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg-grid"></div>
+    <div class="container">
+      <div class="hero-content">
+        <div class="hero-badge">🔥 #1 Plattform für Trading-Signale</div>
+        <h1 class="hero-title">
+          Folge den Tradern,<br/>
+          <span class="gradient-text">die wirklich gewinnen.</span>
+        </h1>
+        <p class="hero-sub">
+          Abonniere Top-Trader, erhalte Live-Signale, Marktanalysen und
+          exklusive Portfolio-Updates. Lerne von den Besten.
+        </p>
+        <div class="hero-actions">
+          <a href="traders.html" class="btn btn-primary btn-lg">Trader entdecken</a>
+          <a href="dashboard.html" class="btn btn-ghost btn-lg">Creator werden</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-num">12.4K</span>
+            <span class="stat-lbl">Live-Signale</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num">73%</span>
+            <span class="stat-lbl">Ø Win-Rate</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num">8.300+</span>
+            <span class="stat-lbl">Subscriber</span>
+          </div>
+          <div class="stat-divider"></div>
+          <div class="stat-item">
+            <span class="stat-num">€2.1M</span>
+            <span class="stat-lbl">Ausgezahlt</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card-stack">
+          <div class="signal-preview-card">
+            <div class="sp-header">
+              <div class="sp-asset">
+                <span class="sp-icon">₿</span>
+                <div>
+                  <div class="sp-name">BTC/USD</div>
+                  <div class="sp-dir long">LONG</div>
+                </div>
+              </div>
+              <div class="sp-pnl positive">+18.4%</div>
+            </div>
+            <div class="sp-levels">
+              <div class="sp-level"><span>Entry</span><strong>$61,200</strong></div>
+              <div class="sp-level target"><span>Target</span><strong>$72,500</strong></div>
+              <div class="sp-level stop"><span>Stop</span><strong>$58,800</strong></div>
+            </div>
+            <div class="sp-trader">
+              <div class="avatar-xs" style="background:#10b981">AK</div>
+              <span>AlphaKapital</span>
+              <span class="badge badge-vip">VIP</span>
+            </div>
+          </div>
+          <div class="hero-mini-card" style="top:160px;right:-20px">
+            <span>🎯</span> 7 offene Signale
+          </div>
+          <div class="hero-mini-card" style="top:220px;left:-30px">
+            <span class="positive">▲ 24.3%</span> This Month
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED TRADERS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-header">
+        <h2 class="section-title">Top Trader</h2>
+        <a href="traders.html" class="section-link">Alle anzeigen →</a>
+      </div>
+      <div class="trader-grid" id="traderGrid"></div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section section-dark">
+    <div class="container">
+      <h2 class="section-title text-center">So funktioniert's</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-icon">🔍</div>
+          <h3>Trader entdecken</h3>
+          <p>Durchsuche verifizierte Trader nach Asset-Klasse, Win-Rate und Performance.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">02</div>
+          <div class="step-icon">💳</div>
+          <h3>Abo abschließen</h3>
+          <p>Wähle deinen Plan – Free, Premium oder VIP – und erhalte sofort Zugang.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-icon">📊</div>
+          <h3>Signale empfangen</h3>
+          <p>Entry, Target, Stop-Loss – alles live in deinem Feed. Nie wieder verpassen.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">04</div>
+          <div class="step-icon">💰</div>
+          <h3>Profitieren</h3>
+          <p>Folge den Signalen oder lerne durch Analysen. Wachse mit den Besten.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ASSET CLASSES -->
+  <section class="section">
+    <div class="container">
+      <h2 class="section-title text-center">Alle Märkte</h2>
+      <div class="asset-grid">
+        <div class="asset-card" onclick="window.location='traders.html?filter=crypto'">
+          <div class="asset-icon">₿</div>
+          <div class="asset-name">Crypto</div>
+          <div class="asset-count">48 Trader</div>
+        </div>
+        <div class="asset-card" onclick="window.location='traders.html?filter=stocks'">
+          <div class="asset-icon">📈</div>
+          <div class="asset-name">Aktien</div>
+          <div class="asset-count">63 Trader</div>
+        </div>
+        <div class="asset-card" onclick="window.location='traders.html?filter=forex'">
+          <div class="asset-icon">💱</div>
+          <div class="asset-name">Forex</div>
+          <div class="asset-count">31 Trader</div>
+        </div>
+        <div class="asset-card" onclick="window.location='traders.html?filter=options'">
+          <div class="asset-icon">⚡</div>
+          <div class="asset-name">Optionen</div>
+          <div class="asset-count">19 Trader</div>
+        </div>
+        <div class="asset-card" onclick="window.location='traders.html?filter=futures'">
+          <div class="asset-icon">🛢️</div>
+          <div class="asset-name">Futures</div>
+          <div class="asset-count">22 Trader</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="logo">
+          <span class="logo-icon">📈</span>
+          <span class="logo-text">Trader<span class="logo-accent">Fans</span></span>
+        </div>
+        <div class="footer-links">
+          <a href="#">Impressum</a>
+          <a href="#">Datenschutz</a>
+          <a href="#">AGB</a>
+          <a href="#">Support</a>
+        </div>
+        <div class="footer-note">© 2026 TraderFans. Keine Anlageberatung.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    renderTicker();
+    renderTraderGrid('traderGrid', 6);
+  </script>
+</body>
+</html>

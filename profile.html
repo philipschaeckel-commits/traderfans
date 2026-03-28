@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trader Profil – TraderFans</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">📈</span>
+        <span class="logo-text">Trader<span class="logo-accent">Fans</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Entdecken</a>
+        <a href="feed.html" class="nav-link">Feed</a>
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+      </div>
+      <div class="nav-actions">
+        <span class="user-role-badge" onclick="toggleRole()">👤 Subscriber</span>
+        <a href="dashboard.html" class="btn btn-primary">Starten</a>
+      </div>
+    </div>
+  </nav>
+
+  <div id="profileContent"></div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="logo"><span class="logo-icon">📈</span><span class="logo-text">Trader<span class="logo-accent">Fans</span></span></div>
+        <div class="footer-note">© 2026 TraderFans. Keine Anlageberatung.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Subscribe Modal -->
+  <div class="modal-overlay" id="subscribeModal" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeModal()">×</button>
+      <h2 class="modal-title">Abo abschließen</h2>
+      <div id="modalTiers"></div>
+      <div class="modal-payment">
+        <h3>Zahlungsdaten</h3>
+        <div class="form-row">
+          <input type="text" class="form-input" placeholder="Karteninhaber" />
+        </div>
+        <div class="form-row">
+          <input type="text" class="form-input" placeholder="4242 4242 4242 4242" />
+        </div>
+        <div class="form-row two-col">
+          <input type="text" class="form-input" placeholder="MM/JJ" />
+          <input type="text" class="form-input" placeholder="CVV" />
+        </div>
+        <button class="btn btn-primary btn-full" onclick="confirmSubscribe()">Jetzt abonnieren</button>
+        <p class="modal-note">🔒 SSL-verschlüsselt · Jederzeit kündbar</p>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const traderId = params.get('id') || 'trader-1';
+    const trader = TRADERS.find(t => t.id === traderId) || TRADERS[0];
+    const posts = POSTS.filter(p => p.traderId === trader.id);
+
+    document.title = `${trader.displayName} – TraderFans`;
+
+    function renderProfile() {
+      const userSub = USER_SUBSCRIPTIONS.find(s => s.traderId === trader.id);
+      const userTier = userSub ? userSub.tier : 'none';
+
+      document.getElementById('profileContent').innerHTML = `
+        <!-- COVER -->
+        <div class="profile-cover" style="background: ${trader.coverColor}">
+          <div class="profile-cover-overlay"></div>
+        </div>
+
+        <div class="container">
+          <div class="profile-layout">
+            <!-- LEFT: Profile Info -->
+            <div class="profile-main">
+              <div class="profile-header-card">
+                <div class="profile-avatar-wrap">
+                  <div class="avatar-lg" style="background:${trader.avatarColor}">${trader.initials}</div>
+                  ${trader.verified ? '<div class="verified-badge" title="Verifiziert">✓</div>' : ''}
+                  ${trader.featured ? '<div class="featured-badge">⭐ Featured</div>' : ''}
+                </div>
+                <div class="profile-info">
+                  <div class="profile-name-row">
+                    <h1 class="profile-name">${trader.displayName}</h1>
+                    <span class="profile-username">@${trader.username}</span>
+                  </div>
+                  <div class="profile-assets">
+                    ${trader.assetClasses.map(a => `<span class="asset-tag">${assetIcon(a)} ${assetLabel(a)}</span>`).join('')}
+                  </div>
+                  <p class="profile-bio">${trader.bio}</p>
+                  <div class="profile-stats-row">
+                    <div class="ps-item">
+                      <div class="ps-val ${trader.stats.winRate >= 60 ? 'positive' : ''}">${trader.stats.winRate}%</div>
+                      <div class="ps-lbl">Win-Rate</div>
+                    </div>
+                    <div class="ps-item">
+                      <div class="ps-val ${trader.stats.avgROI >= 0 ? 'positive' : 'negative'}">${trader.stats.avgROI >= 0 ? '+' : ''}${trader.stats.avgROI}%</div>
+                      <div class="ps-lbl">Ø ROI</div>
+                    </div>
+                    <div class="ps-item">
+                      <div class="ps-val ${trader.stats.monthlyReturn >= 0 ? 'positive' : 'negative'}">${trader.stats.monthlyReturn >= 0 ? '+' : ''}${trader.stats.monthlyReturn}%</div>
+                      <div class="ps-lbl">Dieser Monat</div>
+                    </div>
+                    <div class="ps-item">
+                      <div class="ps-val">${trader.stats.totalSignals}</div>
+                      <div class="ps-lbl">Signale gesamt</div>
+                    </div>
+                    <div class="ps-item">
+                      <div class="ps-val">${trader.subscriberCount.toLocaleString()}</div>
+                      <div class="ps-lbl">Subscriber</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- POSTS FEED -->
+              <div class="posts-feed">
+                <div class="feed-filter-tabs">
+                  <button class="feed-tab active" data-type="all">Alle</button>
+                  <button class="feed-tab" data-type="signal">Signale</button>
+                  <button class="feed-tab" data-type="analysis">Analysen</button>
+                  <button class="feed-tab" data-type="portfolio">Portfolio</button>
+                </div>
+                <div id="postsContainer">
+                  ${posts.map(p => postCardHTML(p, trader, userTier)).join('')}
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT: Subscription Sidebar -->
+            <div class="profile-sidebar">
+              <div class="subscription-card">
+                <h3 class="sub-card-title">Abonnements</h3>
+                ${trader.tiers.map(tier => `
+                  <div class="tier-option ${userTier === tier.tier ? 'tier-active' : ''}" onclick="openModal('${trader.id}')">
+                    <div class="tier-header">
+                      <span class="tier-name tier-${tier.tier}">${tier.label}</span>
+                      <span class="tier-price">${tier.price === 0 ? 'Kostenlos' : '€' + tier.price + '/Mo'}</span>
+                    </div>
+                    <ul class="tier-features">
+                      ${tier.features.map(f => `<li>✓ ${f}</li>`).join('')}
+                    </ul>
+                    ${userTier === tier.tier
+                      ? '<div class="tier-current-badge">✓ Aktuelles Abo</div>'
+                      : `<button class="btn ${tier.tier === 'vip' ? 'btn-vip' : tier.tier === 'premium' ? 'btn-primary' : 'btn-ghost'} btn-sm btn-full" onclick="event.stopPropagation(); openModal('${trader.id}')">
+                          ${tier.price === 0 ? 'Kostenlos folgen' : 'Jetzt abonnieren'}
+                        </button>`
+                    }
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="performance-card">
+                <h3>Performance</h3>
+                <div class="perf-bars">
+                  <div class="perf-row">
+                    <span>Win-Rate</span>
+                    <div class="perf-bar-bg"><div class="perf-bar-fill" style="width:${trader.stats.winRate}%; background:#10b981"></div></div>
+                    <span class="positive">${trader.stats.winRate}%</span>
+                  </div>
+                  ${trader.stats.maxDrawdown ? `
+                  <div class="perf-row">
+                    <span>Max Drawdown</span>
+                    <div class="perf-bar-bg"><div class="perf-bar-fill" style="width:${Math.abs(trader.stats.maxDrawdown)}%; background:#f43f5e"></div></div>
+                    <span class="negative">${trader.stats.maxDrawdown}%</span>
+                  </div>` : ''}
+                  ${trader.stats.sharpeRatio ? `
+                  <div class="perf-row">
+                    <span>Sharpe Ratio</span>
+                    <div class="perf-bar-bg"><div class="perf-bar-fill" style="width:${Math.min(trader.stats.sharpeRatio * 25, 100)}%; background:#6366f1"></div></div>
+                    <span>${trader.stats.sharpeRatio.toFixed(1)}</span>
+                  </div>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Feed tab filter
+      document.querySelectorAll('.feed-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.feed-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          const type = tab.dataset.type;
+          const filtered = type === 'all' ? posts : posts.filter(p => p.type === type);
+          document.getElementById('postsContainer').innerHTML =
+            filtered.map(p => postCardHTML(p, trader, userTier)).join('') ||
+            '<div class="empty-state">Keine Beiträge in dieser Kategorie</div>';
+        });
+      });
+    }
+
+    function openModal(traderId) {
+      const trader = TRADERS.find(t => t.id === traderId);
+      document.getElementById('modalTiers').innerHTML = `
+        <p style="color:var(--text-muted);margin-bottom:1rem">Plan für <strong>${trader.displayName}</strong> wählen:</p>
+        <div class="modal-tiers">
+          ${trader.tiers.filter(t => t.price > 0).map(tier => `
+            <label class="modal-tier-option">
+              <input type="radio" name="tier" value="${tier.tier}" ${tier.tier === 'premium' ? 'checked' : ''} />
+              <div class="modal-tier-card tier-${tier.tier}">
+                <div class="modal-tier-name">${tier.label}</div>
+                <div class="modal-tier-price">€${tier.price}/Mo</div>
+              </div>
+            </label>
+          `).join('')}
+        </div>
+      `;
+      document.getElementById('subscribeModal').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('subscribeModal').classList.remove('active');
+    }
+
+    function confirmSubscribe() {
+      const selected = document.querySelector('input[name="tier"]:checked');
+      if (!selected) return;
+      closeModal();
+      showToast('✅ Erfolgreich abonniert!');
+    }
+
+    renderProfile();
+  </script>
+</body>
+</html>

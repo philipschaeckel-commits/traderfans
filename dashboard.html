@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creator Dashboard – TraderFans</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">📈</span>
+        <span class="logo-text">Trader<span class="logo-accent">Fans</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Entdecken</a>
+        <a href="feed.html" class="nav-link">Feed</a>
+        <a href="dashboard.html" class="nav-link active">Dashboard</a>
+      </div>
+      <div class="nav-actions">
+        <span class="user-role-badge creator" onclick="toggleRole()">⚡ Creator</span>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <h1 class="page-title">Creator Dashboard</h1>
+          <p class="page-sub">Verwalte deine Inhalte und Einnahmen</p>
+        </div>
+        <button class="btn btn-primary" onclick="openPostComposer()">+ Neuer Beitrag</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <!-- STATS OVERVIEW -->
+      <div class="stats-overview">
+        <div class="stat-card">
+          <div class="stat-card-icon" style="background:#10b98120;color:#10b981">💰</div>
+          <div>
+            <div class="stat-card-val">€4,280</div>
+            <div class="stat-card-lbl">Einnahmen (Monat)</div>
+            <div class="stat-card-change positive">+12.3% vs. Vormonat</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon" style="background:#6366f120;color:#6366f1">👥</div>
+          <div>
+            <div class="stat-card-val">847</div>
+            <div class="stat-card-lbl">Aktive Subscriber</div>
+            <div class="stat-card-change positive">+34 diese Woche</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon" style="background:#f59e0b20;color:#f59e0b">🎯</div>
+          <div>
+            <div class="stat-card-val">73%</div>
+            <div class="stat-card-lbl">Win-Rate (30d)</div>
+            <div class="stat-card-change positive">+5% vs. Vormonat</div>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-icon" style="background:#ec489920;color:#ec4899">❤️</div>
+          <div>
+            <div class="stat-card-val">4.8K</div>
+            <div class="stat-card-lbl">Interaktionen</div>
+            <div class="stat-card-change negative">-2.1% vs. Vormonat</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-layout">
+        <!-- LEFT -->
+        <div class="dashboard-main">
+          <!-- EARNINGS CHART -->
+          <div class="dashboard-card">
+            <div class="card-header">
+              <h3>Einnahmen (letzte 6 Monate)</h3>
+              <select class="sort-select">
+                <option>2026</option>
+              </select>
+            </div>
+            <div class="earnings-chart" id="earningsChart"></div>
+          </div>
+
+          <!-- SUBSCRIBER BREAKDOWN -->
+          <div class="dashboard-card">
+            <div class="card-header">
+              <h3>Subscriber nach Tier</h3>
+            </div>
+            <div class="tier-breakdown">
+              <div class="tier-break-row">
+                <div class="tier-break-label">
+                  <span class="tier-dot free"></span>
+                  Free
+                </div>
+                <div class="tier-break-bar-bg">
+                  <div class="tier-break-bar" style="width:35%;background:#94a3b8"></div>
+                </div>
+                <span>298</span>
+              </div>
+              <div class="tier-break-row">
+                <div class="tier-break-label">
+                  <span class="tier-dot premium"></span>
+                  Premium
+                </div>
+                <div class="tier-break-bar-bg">
+                  <div class="tier-break-bar" style="width:55%;background:#10b981"></div>
+                </div>
+                <span>465</span>
+              </div>
+              <div class="tier-break-row">
+                <div class="tier-break-label">
+                  <span class="tier-dot vip"></span>
+                  VIP
+                </div>
+                <div class="tier-break-bar-bg">
+                  <div class="tier-break-bar" style="width:10%;background:#fbbf24"></div>
+                </div>
+                <span>84</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- RECENT POSTS -->
+          <div class="dashboard-card">
+            <div class="card-header">
+              <h3>Meine Beiträge</h3>
+              <button class="btn btn-primary btn-sm" onclick="openPostComposer()">+ Neu</button>
+            </div>
+            <div id="myPosts"></div>
+          </div>
+        </div>
+
+        <!-- RIGHT -->
+        <div class="dashboard-sidebar">
+          <div class="dashboard-card">
+            <h3>Quick Actions</h3>
+            <div class="quick-actions">
+              <button class="qa-btn" onclick="openPostComposer('signal')">
+                <span>🎯</span> Signal posten
+              </button>
+              <button class="qa-btn" onclick="openPostComposer('analysis')">
+                <span>📄</span> Analyse teilen
+              </button>
+              <button class="qa-btn" onclick="openPostComposer('portfolio')">
+                <span>📊</span> Portfolio-Update
+              </button>
+              <button class="qa-btn" onclick="openPostComposer('update')">
+                <span>💬</span> Update schreiben
+              </button>
+            </div>
+          </div>
+
+          <div class="dashboard-card">
+            <h3>Top Performer (30d)</h3>
+            <div class="top-signals">
+              <div class="top-signal-row">
+                <span class="ts-asset">BTC/USD</span>
+                <span class="ts-dir long">LONG</span>
+                <span class="positive">+18.4%</span>
+              </div>
+              <div class="top-signal-row">
+                <span class="ts-asset">NVDA</span>
+                <span class="ts-dir long">LONG</span>
+                <span class="positive">+24.7%</span>
+              </div>
+              <div class="top-signal-row">
+                <span class="ts-asset">EUR/USD</span>
+                <span class="ts-dir short">SHORT</span>
+                <span class="positive">+6.2%</span>
+              </div>
+              <div class="top-signal-row">
+                <span class="ts-asset">ETH/USD</span>
+                <span class="ts-dir long">LONG</span>
+                <span class="negative">-3.1%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-card">
+            <h3>Abo-Preise</h3>
+            <div class="price-settings">
+              <div class="price-row">
+                <span>Free</span>
+                <strong>€0 / Monat</strong>
+              </div>
+              <div class="price-row">
+                <span>Premium</span>
+                <input type="text" class="price-input" value="€29" />
+              </div>
+              <div class="price-row">
+                <span>VIP</span>
+                <input type="text" class="price-input" value="€79" />
+              </div>
+              <button class="btn btn-ghost btn-sm btn-full" onclick="showToast('✅ Preise gespeichert')">Speichern</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- POST COMPOSER MODAL -->
+  <div class="modal-overlay" id="composerModal" onclick="closeComposer()">
+    <div class="modal modal-wide" onclick="event.stopPropagation()">
+      <button class="modal-close" onclick="closeComposer()">×</button>
+      <h2 class="modal-title">Neuer Beitrag</h2>
+
+      <!-- TYPE SELECTOR -->
+      <div class="post-type-tabs" id="postTypeTabs">
+        <button class="post-type-tab active" data-type="signal">🎯 Signal</button>
+        <button class="post-type-tab" data-type="analysis">📄 Analyse</button>
+        <button class="post-type-tab" data-type="portfolio">📊 Portfolio</button>
+        <button class="post-type-tab" data-type="update">💬 Update</button>
+      </div>
+
+      <!-- SIGNAL FORM -->
+      <div id="signalForm" class="composer-form">
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label>Asset</label>
+            <input type="text" class="form-input" placeholder="z.B. BTC/USD, AAPL" id="signalAsset" />
+          </div>
+          <div class="form-group">
+            <label>Richtung</label>
+            <div class="direction-toggle">
+              <button class="dir-btn active" data-dir="long" onclick="setDirection('long')">▲ Long</button>
+              <button class="dir-btn" data-dir="short" onclick="setDirection('short')">▼ Short</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-row three-col">
+          <div class="form-group">
+            <label>Entry Preis</label>
+            <input type="number" class="form-input" placeholder="0.00" id="signalEntry" />
+          </div>
+          <div class="form-group">
+            <label>Target Preis</label>
+            <input type="number" class="form-input" placeholder="0.00" id="signalTarget" />
+          </div>
+          <div class="form-group">
+            <label>Stop-Loss</label>
+            <input type="number" class="form-input" placeholder="0.00" id="signalStop" />
+          </div>
+        </div>
+        <div class="form-row two-col">
+          <div class="form-group">
+            <label>Timeframe</label>
+            <select class="form-input">
+              <option>1H</option><option>4H</option><option selected>1D</option><option>1W</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Sichtbar für</label>
+            <select class="form-input" id="signalTier">
+              <option value="free">Alle (Free+)</option>
+              <option value="premium" selected>Premium+</option>
+              <option value="vip">Nur VIP</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Analyse / Begründung</label>
+          <textarea class="form-input form-textarea" placeholder="Warum dieser Trade? Technische Analyse, Confluences…"></textarea>
+        </div>
+      </div>
+
+      <!-- ANALYSIS FORM -->
+      <div id="analysisForm" class="composer-form" style="display:none">
+        <div class="form-group">
+          <label>Titel</label>
+          <input type="text" class="form-input" placeholder="z.B. BTC Weekly Outlook – Bullish Divergence" />
+        </div>
+        <div class="form-group">
+          <label>Asset / Markt</label>
+          <input type="text" class="form-input" placeholder="z.B. BTC, S&P 500, Gesamtmarkt" />
+        </div>
+        <div class="form-group">
+          <label>Analyse</label>
+          <textarea class="form-input form-textarea form-textarea-lg" placeholder="Schreibe deine detaillierte Marktanalyse…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Sichtbar für</label>
+          <select class="form-input">
+            <option value="free">Alle (Free+)</option>
+            <option value="premium" selected>Premium+</option>
+            <option value="vip">Nur VIP</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- PORTFOLIO FORM -->
+      <div id="portfolioForm" class="composer-form" style="display:none">
+        <div class="form-group">
+          <label>Portfolio-Wert (USD)</label>
+          <input type="number" class="form-input" placeholder="0.00" />
+        </div>
+        <div class="form-group">
+          <label>Tages-Performance</label>
+          <input type="text" class="form-input" placeholder="z.B. +3.4%" />
+        </div>
+        <div class="form-group">
+          <label>Kommentar</label>
+          <textarea class="form-input form-textarea" placeholder="Was läuft gut, was nicht, wie ist deine Strategie?"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Sichtbar für</label>
+          <select class="form-input">
+            <option value="premium">Premium+</option>
+            <option value="vip">Nur VIP</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- UPDATE FORM -->
+      <div id="updateForm" class="composer-form" style="display:none">
+        <div class="form-group">
+          <label>Nachricht</label>
+          <textarea class="form-input form-textarea form-textarea-lg" placeholder="Teile ein Update mit deiner Community…"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Sichtbar für</label>
+          <select class="form-input">
+            <option value="free" selected>Alle (Free+)</option>
+            <option value="premium">Premium+</option>
+            <option value="vip">Nur VIP</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full" style="margin-top:1rem" onclick="publishPost()">Veröffentlichen</button>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="logo"><span class="logo-icon">📈</span><span class="logo-text">Trader<span class="logo-accent">Fans</span></span></div>
+        <div class="footer-note">© 2026 TraderFans. Keine Anlageberatung.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    // Earnings chart (SVG bars)
+    const earnings = [1820, 2340, 2100, 3150, 3820, 4280];
+    const months = ['Okt', 'Nov', 'Dez', 'Jan', 'Feb', 'Mär'];
+    const maxE = Math.max(...earnings);
+    const chartH = 140;
+    const barW = 36;
+    const gap = 20;
+    const totalW = earnings.length * (barW + gap) - gap;
+
+    document.getElementById('earningsChart').innerHTML = `
+      <svg viewBox="0 0 ${totalW + 40} ${chartH + 40}" width="100%" style="overflow:visible">
+        ${earnings.map((val, i) => {
+          const h = (val / maxE) * chartH;
+          const x = 20 + i * (barW + gap);
+          const y = chartH - h + 10;
+          const isLast = i === earnings.length - 1;
+          return `
+            <rect x="${x}" y="${y}" width="${barW}" height="${h}" rx="4"
+              fill="${isLast ? '#10b981' : '#1e293b'}" stroke="${isLast ? '#10b981' : '#334155'}" stroke-width="1"/>
+            <text x="${x + barW/2}" y="${chartH + 28}" text-anchor="middle"
+              fill="#94a3b8" font-size="11" font-family="Inter">${months[i]}</text>
+            ${isLast ? `<text x="${x + barW/2}" y="${y - 8}" text-anchor="middle"
+              fill="#10b981" font-size="11" font-weight="600" font-family="Inter">€${(val/1000).toFixed(1)}K</text>` : ''}
+          `;
+        }).join('')}
+      </svg>
+    `;
+
+    // My posts table
+    const myTrader = TRADERS[0];
+    const myPosts = POSTS.filter(p => p.traderId === myTrader.id).slice(0, 5);
+    document.getElementById('myPosts').innerHTML = `
+      <table class="posts-table">
+        <thead>
+          <tr><th>Beitrag</th><th>Typ</th><th>Tier</th><th>Likes</th><th>Kommentare</th></tr>
+        </thead>
+        <tbody>
+          ${myPosts.map(p => `
+            <tr>
+              <td class="post-table-title">${p.title || p.body.substring(0, 50) + '…'}</td>
+              <td><span class="type-badge type-${p.type}">${typeLabel(p.type)}</span></td>
+              <td><span class="tier-badge tier-${p.tier}">${tierLabel(p.tier)}</span></td>
+              <td>❤️ ${p.likes}</td>
+              <td>💬 ${p.comments}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+
+    // Post composer
+    let activePostType = 'signal';
+
+    function openPostComposer(type) {
+      activePostType = type || 'signal';
+      setPostType(activePostType);
+      document.getElementById('composerModal').classList.add('active');
+    }
+
+    function closeComposer() {
+      document.getElementById('composerModal').classList.remove('active');
+    }
+
+    function setPostType(type) {
+      activePostType = type;
+      document.querySelectorAll('.post-type-tab').forEach(t => t.classList.toggle('active', t.dataset.type === type));
+      ['signal', 'analysis', 'portfolio', 'update'].forEach(t => {
+        document.getElementById(t + 'Form').style.display = t === type ? 'block' : 'none';
+      });
+    }
+
+    document.getElementById('postTypeTabs').addEventListener('click', e => {
+      if (e.target.classList.contains('post-type-tab')) {
+        setPostType(e.target.dataset.type);
+      }
+    });
+
+    function setDirection(dir) {
+      document.querySelectorAll('.dir-btn').forEach(b => b.classList.toggle('active', b.dataset.dir === dir));
+    }
+
+    function publishPost() {
+      closeComposer();
+      showToast('✅ Beitrag veröffentlicht!');
+    }
+  </script>
+</body>
+</html>

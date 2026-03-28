@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mein Feed – TraderFans</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">📈</span>
+        <span class="logo-text">Trader<span class="logo-accent">Fans</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Entdecken</a>
+        <a href="feed.html" class="nav-link active">Feed</a>
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+      </div>
+      <div class="nav-actions">
+        <span class="user-role-badge" onclick="toggleRole()">👤 Subscriber</span>
+      </div>
+    </div>
+  </nav>
+  <div class="ticker-bar"><div class="ticker-track" id="tickerTrack"></div></div>
+
+  <div class="page-header">
+    <div class="container">
+      <h1 class="page-title">Mein Feed</h1>
+      <p class="page-sub">Updates von deinen abonnierten Tradern</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <div class="feed-layout">
+        <!-- FEED -->
+        <div class="feed-main">
+          <div class="feed-filter-tabs" id="feedTabs">
+            <button class="feed-tab active" data-type="all">Alle</button>
+            <button class="feed-tab" data-type="signal">🎯 Signale</button>
+            <button class="feed-tab" data-type="analysis">📄 Analysen</button>
+            <button class="feed-tab" data-type="portfolio">📊 Portfolio</button>
+            <button class="feed-tab" data-type="update">💬 Updates</button>
+          </div>
+
+          <div id="feedPosts"></div>
+        </div>
+
+        <!-- SIDEBAR -->
+        <div class="feed-sidebar">
+          <div class="sidebar-card">
+            <h3>Meine Abos</h3>
+            <div id="mySubscriptions"></div>
+            <a href="traders.html" class="btn btn-ghost btn-sm btn-full" style="margin-top:0.75rem">+ Weitere entdecken</a>
+          </div>
+
+          <div class="sidebar-card">
+            <h3>Live Signale</h3>
+            <div id="liveSignals"></div>
+          </div>
+
+          <div class="sidebar-card">
+            <h3>Meine Stats</h3>
+            <div class="my-stats">
+              <div class="my-stat">
+                <span>Abos aktiv</span>
+                <strong>3</strong>
+              </div>
+              <div class="my-stat">
+                <span>Signale empfangen</span>
+                <strong>47</strong>
+              </div>
+              <div class="my-stat">
+                <span>Gespeichert</span>
+                <strong>12</strong>
+              </div>
+              <div class="my-stat">
+                <span>Monatliche Kosten</span>
+                <strong>€74</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="logo"><span class="logo-icon">📈</span><span class="logo-text">Trader<span class="logo-accent">Fans</span></span></div>
+        <div class="footer-note">© 2026 TraderFans. Keine Anlageberatung.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    renderTicker();
+
+    // Get subscribed trader IDs
+    const subscribedTraderIds = USER_SUBSCRIPTIONS.map(s => s.traderId);
+    const subscribedPosts = POSTS.filter(p => subscribedTraderIds.includes(p.traderId))
+      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+
+    function renderFeed(type) {
+      const filtered = type === 'all' ? subscribedPosts : subscribedPosts.filter(p => p.type === type);
+      const container = document.getElementById('feedPosts');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">
+          <div style="font-size:2rem;margin-bottom:0.5rem">📭</div>
+          <p>Keine Beiträge in dieser Kategorie</p>
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(post => {
+        const trader = TRADERS.find(t => t.id === post.traderId);
+        const sub = USER_SUBSCRIPTIONS.find(s => s.traderId === post.traderId);
+        const userTier = sub ? sub.tier : 'none';
+        return postCardHTML(post, trader, userTier);
+      }).join('');
+    }
+
+    // My subscriptions sidebar
+    document.getElementById('mySubscriptions').innerHTML = USER_SUBSCRIPTIONS.map(sub => {
+      const trader = TRADERS.find(t => t.id === sub.traderId);
+      return `
+        <a href="profile.html?id=${trader.id}" class="sub-sidebar-item">
+          <div class="avatar-sm" style="background:${trader.avatarColor}">${trader.initials}</div>
+          <div class="sub-sidebar-info">
+            <div class="sub-sidebar-name">${trader.displayName}</div>
+            <div class="sub-sidebar-tier tier-${sub.tier}">${tierLabel(sub.tier)}</div>
+          </div>
+        </a>
+      `;
+    }).join('');
+
+    // Live signals sidebar
+    const openSignals = POSTS.filter(p =>
+      subscribedTraderIds.includes(p.traderId) && p.type === 'signal' && p.signal && p.signal.status === 'open'
+    ).slice(0, 4);
+
+    document.getElementById('liveSignals').innerHTML = openSignals.map(p => {
+      const trader = TRADERS.find(t => t.id === p.traderId);
+      const s = p.signal;
+      return `
+        <div class="live-signal-item">
+          <div class="ls-asset">
+            <span class="ls-dir ${s.direction}">${s.direction === 'long' ? '▲' : '▼'} ${s.direction.toUpperCase()}</span>
+            <span class="ls-name">${s.asset}</span>
+          </div>
+          <div class="ls-meta">
+            <span>Entry: <strong>$${s.entryPrice.toLocaleString()}</strong></span>
+            <span class="positive">Target: $${s.targetPrice.toLocaleString()}</span>
+          </div>
+        </div>
+      `;
+    }).join('') || '<div style="color:var(--text-muted);font-size:0.85rem">Keine offenen Signale</div>';
+
+    // Feed tabs
+    document.getElementById('feedTabs').addEventListener('click', e => {
+      if (e.target.classList.contains('feed-tab')) {
+        document.querySelectorAll('#feedTabs .feed-tab').forEach(t => t.classList.remove('active'));
+        e.target.classList.add('active');
+        renderFeed(e.target.dataset.type);
+      }
+    });
+
+    renderFeed('all');
+  </script>
+</body>
+</html>

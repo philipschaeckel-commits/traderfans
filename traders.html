@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trader entdecken – TraderFans</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">📈</span>
+        <span class="logo-text">Trader<span class="logo-accent">Fans</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="index.html" class="nav-link">Entdecken</a>
+        <a href="feed.html" class="nav-link">Feed</a>
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+      </div>
+      <div class="nav-actions">
+        <span class="user-role-badge" onclick="toggleRole()">👤 Subscriber</span>
+        <a href="dashboard.html" class="btn btn-primary">Starten</a>
+      </div>
+    </div>
+  </nav>
+  <div class="ticker-bar"><div class="ticker-track" id="tickerTrack"></div></div>
+
+  <div class="page-header">
+    <div class="container">
+      <h1 class="page-title">Trader entdecken</h1>
+      <p class="page-sub">Finde die besten Trader für deine Strategie</p>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+      <!-- FILTER BAR -->
+      <div class="filter-bar">
+        <div class="filter-tabs" id="assetTabs">
+          <button class="filter-tab active" data-filter="all">Alle</button>
+          <button class="filter-tab" data-filter="crypto">₿ Crypto</button>
+          <button class="filter-tab" data-filter="stocks">📈 Aktien</button>
+          <button class="filter-tab" data-filter="forex">💱 Forex</button>
+          <button class="filter-tab" data-filter="options">⚡ Optionen</button>
+          <button class="filter-tab" data-filter="futures">🛢️ Futures</button>
+        </div>
+        <div class="filter-right">
+          <input type="text" class="search-input" id="searchInput" placeholder="Trader suchen…" />
+          <select class="sort-select" id="sortSelect">
+            <option value="winRate">Win-Rate</option>
+            <option value="roi">ROI</option>
+            <option value="subscribers">Subscriber</option>
+            <option value="newest">Neueste</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- TRADER GRID -->
+      <div class="trader-grid-full" id="traderGridFull"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-inner">
+        <div class="logo"><span class="logo-icon">📈</span><span class="logo-text">Trader<span class="logo-accent">Fans</span></span></div>
+        <div class="footer-note">© 2026 TraderFans. Keine Anlageberatung.</div>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script>
+    renderTicker();
+    let currentFilter = 'all';
+    let currentSort = 'winRate';
+    let currentSearch = '';
+
+    // Check URL param
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('filter')) {
+      currentFilter = params.get('filter');
+      document.querySelectorAll('.filter-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.filter === currentFilter);
+      });
+    }
+
+    function renderFiltered() {
+      let traders = TRADERS.filter(t => {
+        const matchFilter = currentFilter === 'all' || t.assetClasses.includes(currentFilter);
+        const matchSearch = currentSearch === '' ||
+          t.displayName.toLowerCase().includes(currentSearch.toLowerCase()) ||
+          t.username.toLowerCase().includes(currentSearch.toLowerCase());
+        return matchFilter && matchSearch;
+      });
+
+      traders.sort((a, b) => {
+        if (currentSort === 'winRate') return b.stats.winRate - a.stats.winRate;
+        if (currentSort === 'roi') return b.stats.avgROI - a.stats.avgROI;
+        if (currentSort === 'subscribers') return b.subscriberCount - a.subscriberCount;
+        return 0;
+      });
+
+      const grid = document.getElementById('traderGridFull');
+      grid.innerHTML = traders.map(t => traderCardHTML(t)).join('');
+    }
+
+    document.getElementById('assetTabs').addEventListener('click', e => {
+      if (e.target.classList.contains('filter-tab')) {
+        document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+        e.target.classList.add('active');
+        currentFilter = e.target.dataset.filter;
+        renderFiltered();
+      }
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', e => {
+      currentSort = e.target.value;
+      renderFiltered();
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      currentSearch = e.target.value;
+      renderFiltered();
+    });
+
+    renderFiltered();
+  </script>
+</body>
+</html>
